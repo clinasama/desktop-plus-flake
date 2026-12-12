@@ -1,0 +1,60 @@
+name: Update Desktop Plus
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Update flake.lock
+        run: nix flake update
+
+      - name: Check latest Desktop Plus release
+        id: upstream
+        run: |
+          LATEST=$(curl -s https://api.github.com/repos/desktop-plus/desktop-plus/releases/latest \
+            | jq -r .tag_name | sed 's/^v//')
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+
+      - name: Read current version
+        id: current
+        run: |
+          CURRENT=$(grep -oP 'desktopPlusVersion = "\K[^"]+' flake.nix)
+          echo "version=$CURRENT" >> "$GITHUB_OUTPUT"
+
+      - name: Bump version and hash
+        if: steps.upstream.outputs.latest != steps.current.outputs.version
+        run: |
+          OLD="${{ steps.current.outputs.version }}"
+          NEW="${{ steps.upstream.outputs.latest }}"
+
+          sed -i "s/desktopPlusVersion = \"${OLD}\"/desktopPlusVersion = \"${NEW}\"/" flake.nix
+
+          URL="https://github.com/desktop-plus/desktop-plus/releases/download/v${NEW}/DesktopPlus-v${NEW}-linux-x86_64.AppImage"
+          HASH=$(nix store prefetch-file --json "$URL" | jq -r .hash)
+
+          sed -i "s|desktopPlusHash = \"sha256-[^\"]*\";|desktopPlusHash = \"${HASH}\";|" flake.nix
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(nix): bump Desktop Plus to ${{ steps.upstream.outputs.latest }}"
+          title: "chore(nix): update Desktop Plus & flake inputs"
+          body: |
+            自动更新由 GitHub Actions 生成。
+            - Desktop Plus: `${{ steps.current.outputs.version }}` → `${{ steps.upstream.outputs.latest }}`
+            - `flake.lock` 已运行 `nix flake update`
+          branch: nix/auto-update
+          delete-branch: true
