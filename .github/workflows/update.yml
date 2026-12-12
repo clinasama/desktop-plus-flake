@@ -2,7 +2,8 @@ name: Update Desktop Plus
 
 on:
   schedule:
-    - cron: "0 3 * * 1"
+    - cron: "0 0 * * 1"
+    - cron: "0 12 * * 4"
   workflow_dispatch:
 
 jobs:
@@ -58,3 +59,22 @@ jobs:
             - `flake.lock` 已运行 `nix flake update`
           branch: nix/auto-update
           delete-branch: true
+                - name: Create Pull Request
+        id: cpr
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "chore(nix): bump Desktop Plus to ${{ steps.upstream.outputs.latest }}"
+          title: "chore(nix): update Desktop Plus & flake inputs"
+          body: |
+            自动更新由 GitHub Actions 生成。
+            - Desktop Plus: `${{ steps.current.outputs.version }}` → `${{ steps.upstream.outputs.latest }}`
+            - `flake.lock` 已运行 `nix flake update`
+          branch: nix/auto-update
+          delete-branch: true
+
+      - name: Enable auto-merge
+        if: steps.cpr.outputs.pull-request-number != ''
+        uses: peter-evans/enable-pull-request-automerge@v3
+        with:
+          pull-request-number: ${{ steps.cpr.outputs.pull-request-number }}
+          merge-method: squash
