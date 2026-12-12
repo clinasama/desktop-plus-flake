@@ -59,7 +59,8 @@ jobs:
             - `flake.lock` 已运行 `nix flake update`
           branch: nix/auto-update
           delete-branch: true
-                - name: Create Pull Request
+
+      - name: Create Pull Request
         id: cpr
         uses: peter-evans/create-pull-request@v6
         with:
