@@ -11,8 +11,8 @@
       let
         pkgs = import nixpkgs { inherit system; };
 
-        desktopPlusVersion = "3.6.12.0";
-        desktopPlusHash = "sha256-tBnTLFMZetslq/jTXbHYcIQwYGqdojbjY7yEzxA58ew=";
+        desktopPlusVersion = "3.7.2.0";
+        desktopPlusHash = "sha256-+vwSMFlu5QNfJDTPC6+ec2ygvZLZK+N1wKTpT95OccU=";
 
         src = pkgs.fetchurl {
           url = "https://github.com/desktop-plus/desktop-plus/releases/download/v${desktopPlusVersion}/DesktopPlus-v${desktopPlusVersion}-linux-x86_64.AppImage";
