@@ -12,17 +12,16 @@
         pkgs = import nixpkgs { inherit system; };
         pname = "desktop-plus";
         desktopPlusVersion = "3.7.2.0";
-        
-        arch = if system == "x86_64-linux" then "x86_64" 
-               else if system == "aarch64-linux" then "arm64" 
+
+        arch = if system == "x86_64-linux" then "x86_64"
+               else if system == "aarch64-linux" then "arm64"
                else throw "Unsupported system: ${system}";
 
         desktopPlusHashes = {
           x86_64-linux = "sha256-+vwSMFlu5QNfJDTPC6+ec2ygvZLZK+N1wKTpT95OccU=";
           aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
         };
-        
-        desktopPlusHash = desktopPlusHashes.${system} or (throw "Missing hash for ${system}");
+        desktopPlusHash = desktopPlusHashes.${system};
 
         src = pkgs.fetchurl {
           url = "https://github.com/desktop-plus/desktop-plus/releases/download/v${desktopPlusVersion}/DesktopPlus-v${desktopPlusVersion}-linux-${arch}.AppImage";
@@ -41,14 +40,7 @@
           version = desktopPlusVersion;
 
           extraPkgs = pkgs: with pkgs; [
-            libsecret
-            gtk3
-            libnotify
-            nss
-            alsa-lib
-            libgbm
-            libdrm
-            libxscrnsaver
+            libsecret gtk3 libnotify nss alsa-lib libgbm libdrm libxscrnsaver
           ];
 
           extraInstallCommands = ''
