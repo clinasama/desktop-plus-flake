@@ -20,7 +20,7 @@
 
           desktopPlusHashes = {
             x86_64-linux = "sha256-+vwSMFlu5QNfJDTPC6+ec2ygvZLZK+N1wKTpT95OccU=";
-            aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            aarch64-linux = "sha256-WdLDODBoh9OjY3bNXlJ0OUKG4s6HwQr7sxe7ngWKyRM=";
           };
           desktopPlusHash = desktopPlusHashes.${system};
 
@@ -29,7 +29,7 @@
             hash = desktopPlusHash;
           };
 
-          extracted = pkgs.appimageTools.extractType2 {
+          extracted = pkgs.appimageTools.extract {
             inherit pname src;
             version = desktopPlusVersion;
           };
