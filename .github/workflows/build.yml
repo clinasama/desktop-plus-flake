@@ -27,4 +27,4 @@ jobs:
         uses: DeterminateSystems/determinate-nix-action@v3
 
       - name: Build package
-        run: nix build .#packages.${{ matrix.system }}.default -L
+        run: nix build .#default -L   # <--- 改成这个
