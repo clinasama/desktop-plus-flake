@@ -6,7 +6,7 @@ This repository packages the official Desktop Plus AppImage using `appimageTools
 
 ## How it works
 
-The Flake downloads the upstream Linux AppImage and wraps it with the required runtime libraries. This approach avoids building from source, since the upstream project does not provide a `yarn.lock` compatible with nixpkgs' Yarn tooling.
+The Flake downloads the upstream Linux AppImage and wraps it with the required runtime libraries. This approach avoids building from source, which would require setting up OAuth credentials and handling the project's `npm` dependencies during the Nix build process.
 
 ## Automatic updates
 
@@ -19,7 +19,7 @@ A GitHub Actions workflow runs weekly to:
 
 ## Supported platforms
 
-Only `x86_64-linux` is currently verified. Although `aarch64-linux` is declared, upstream does not publish arm64 AppImages, so ARM builds may fail.
+Both `x86_64-linux` and `aarch64-linux` are supported.
 
 ## Known limitations
 
