@@ -25,7 +25,6 @@ Both `x86_64-linux` and `aarch64-linux` are supported.
 
 - Wraps the official AppImage without additional patches.
 - GitHub OAuth login may require manual protocol handler registration.
-- No arm64 support until upstream provides arm64 assets.
 - Unofficial packaging; report issues to this repository, not upstream.
 
 ## License
