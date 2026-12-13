@@ -3,39 +3,38 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, flake-utils }:
-    flake-utils.lib.eachSystem [ "x86_64-linux" "aarch64-linux" ] (system:
-      let
-        pkgs = import nixpkgs { inherit system; };
-        pname = "desktop-plus";
-        desktopPlusVersion = "3.7.2.0";
+  outputs = { self, nixpkgs }:
+    let
+      desktopPlusVersion = "3.7.2.0";
 
-        arch = if system == "x86_64-linux" then "x86_64"
-               else if system == "aarch64-linux" then "arm64"
-               else throw "Unsupported system: ${system}";
+      buildDesktopPlus = system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          pname = "desktop-plus";
 
-        desktopPlusHashes = {
-          x86_64-linux = "sha256-+vwSMFlu5QNfJDTPC6+ec2ygvZLZK+N1wKTpT95OccU=";
-          aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-        };
-        desktopPlusHash = desktopPlusHashes.${system};
+          arch = if system == "x86_64-linux" then "x86_64"
+                 else if system == "aarch64-linux" then "arm64"
+                 else throw "Unsupported system: ${system}";
 
-        src = pkgs.fetchurl {
-          url = "https://github.com/desktop-plus/desktop-plus/releases/download/v${desktopPlusVersion}/DesktopPlus-v${desktopPlusVersion}-linux-${arch}.AppImage";
-          hash = desktopPlusHash;
-        };
+          desktopPlusHashes = {
+            x86_64-linux = "sha256-+vwSMFlu5QNfJDTPC6+ec2ygvZLZK+N1wKTpT95OccU=";
+            aarch64-linux = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+          };
+          desktopPlusHash = desktopPlusHashes.${system};
 
-        extracted = pkgs.appimageTools.extract {
-          inherit pname src;
-          version = desktopPlusVersion;
-        };
+          src = pkgs.fetchurl {
+            url = "https://github.com/desktop-plus/desktop-plus/releases/download/v${desktopPlusVersion}/DesktopPlus-v${desktopPlusVersion}-linux-${arch}.AppImage";
+            hash = desktopPlusHash;
+          };
 
-      in
-      {
-        packages.default = pkgs.appimageTools.wrapType2 {
+          extracted = pkgs.appimageTools.extractType2 {
+            inherit pname src;
+            version = desktopPlusVersion;
+          };
+        in
+        pkgs.appimageTools.wrapType2 {
           inherit pname src;
           version = desktopPlusVersion;
 
@@ -75,6 +74,9 @@
           };
         };
 
-        packages.desktop-plus = self.packages.${system}.default;
-      });
+    in
+    {
+      packages.x86_64-linux.default = buildDesktopPlus "x86_64-linux";
+      packages.aarch64-linux.default = buildDesktopPlus "aarch64-linux";
+    };
 }
