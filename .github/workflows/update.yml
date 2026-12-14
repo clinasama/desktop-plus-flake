@@ -35,7 +35,7 @@ jobs:
           CURRENT=$(grep -oP 'desktopPlusVersion = "\K[^"]+' flake.nix)
           echo "version=$CURRENT" >> "$GITHUB_OUTPUT"
 
-      - name: Bump version and hash
+      - name: Bump version and hashes
         if: steps.upstream.outputs.latest != steps.current.outputs.version
         run: |
           OLD="${{ steps.current.outputs.version }}"
@@ -43,22 +43,14 @@ jobs:
 
           sed -i "s/desktopPlusVersion = \"${OLD}\"/desktopPlusVersion = \"${NEW}\"/" flake.nix
 
-          URL="https://github.com/desktop-plus/desktop-plus/releases/download/v${NEW}/DesktopPlus-v${NEW}-linux-x86_64.AppImage"
-          HASH=$(nix store prefetch-file --json "$URL" | jq -r .hash)
+          X86_URL="https://github.com/desktop-plus/desktop-plus/releases/download/v${NEW}/DesktopPlus-v${NEW}-linux-x86_64.AppImage"
+          ARM_URL="https://github.com/desktop-plus/desktop-plus/releases/download/v${NEW}/DesktopPlus-v${NEW}-linux-arm64.AppImage"
 
-          sed -i "s|desktopPlusHash = \"sha256-[^\"]*\";|desktopPlusHash = \"${HASH}\";|" flake.nix
+          X86_HASH=$(nix store prefetch-file --json "$X86_URL" | jq -r .hash)
+          ARM_HASH=$(nix store prefetch-file --json "$ARM_URL" | jq -r .hash)
 
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "chore(nix): bump Desktop Plus to ${{ steps.upstream.outputs.latest }}"
-          title: "chore(nix): update Desktop Plus & flake inputs"
-          body: |
-            自动更新由 GitHub Actions 生成。
-            - Desktop Plus: `${{ steps.current.outputs.version }}` → `${{ steps.upstream.outputs.latest }}`
-            - `flake.lock` 已运行 `nix flake update`
-          branch: nix/auto-update
-          delete-branch: true
+          perl -0pi -e "s|(x86_64-linux = \")[^\"]+\"|\${1}${X86_HASH}\"|" flake.nix
+          perl -0pi -e "s|(aarch64-linux = \")[^\"]+\"|\${1}${ARM_HASH}\"|" flake.nix
 
       - name: Create Pull Request
         id: cpr
@@ -69,6 +61,7 @@ jobs:
           body: |
             自动更新由 GitHub Actions 生成。
             - Desktop Plus: `${{ steps.current.outputs.version }}` → `${{ steps.upstream.outputs.latest }}`
+            - x86_64 & aarch64 的 AppImage 哈希均已更新
             - `flake.lock` 已运行 `nix flake update`
           branch: nix/auto-update
           delete-branch: true
