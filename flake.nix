@@ -7,7 +7,7 @@
 
   outputs = { self, nixpkgs }:
     let
-      desktopPlusVersion = "4.0.0.0";
+      desktopPlusVersion = "4.0.2.0";
 
       buildDesktopPlus = system:
         let
@@ -19,8 +19,8 @@
                  else throw "Unsupported system: ${system}";
 
           desktopPlusHashes = {
-            x86_64-linux = "sha256-LJjt5ooANUdZwfDnnWbHav5lFsZBzFXEVzKvATa5XHA=";
-            aarch64-linux = "sha256-oyIyMrZ+vyXAchRs66t2Nj3m27rG77+MemwfrlGTiZ8=";
+            x86_64-linux = "sha256-PY7jNtv5q5eBDvHhes8axtxC8Qc+0TKUrR5nag5J/UQ=";
+            aarch64-linux = "sha256-WWmDUdvpXddLQrVd6/BKzI90U1kYYFFZQ5hkzzPghIA=";
           };
           desktopPlusHash = desktopPlusHashes.${system};
 
